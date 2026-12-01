@@ -4,6 +4,7 @@ import { publicAuctionWhere } from "@/lib/public-auctions";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { enquiryNote, queueLeadToCrm } from "@/lib/crm-sync";
 
 // Stable form names. The admin panel groups and filters enquiries by these.
 const SOURCES = {
@@ -129,6 +130,18 @@ export async function POST(req: Request) {
       record.metadata = { ...fields, "Auction number": auction.auctionNumber, Property: auction.property.title };
     }
     const enquiry = await db.enquiry.create({ data: record, select: { id: true } });
+    // Copy to GoHighLevel after the visitor gets their reply; the saved enquiry stays the record.
+    const sourceLabel = SOURCES[data.source].label;
+    const metadata = record.metadata && typeof record.metadata === "object" ? (record.metadata as Record<string, unknown>) : null;
+    queueLeadToCrm({
+      source: data.source,
+      sourceLabel,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      tags: ["cityauction", "cityauction-enquiry", `cityauction-${data.source}`],
+      note: enquiryNote({ sourceLabel, subject: record.subject, message: data.message, fields: metadata, pagePath: data.pagePath, enquiryId: enquiry.id }),
+    });
     return NextResponse.json({
       success: true,
       message: "Enquiry received. The CityAuction team will contact you shortly.",

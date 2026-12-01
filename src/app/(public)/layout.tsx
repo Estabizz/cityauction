@@ -16,7 +16,6 @@ export default async function PublicLayout({
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-      <Script id="cityauction-crm-form-embed" src="https://link.msgsndr.com/js/form_embed.js" strategy="afterInteractive" />
       <Script
         id="cityauction-visitor-tracking"
         src="https://link.msgsndr.com/js/external-tracking.js"

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { queueLeadToCrm } from "@/lib/crm-sync";
 
 // Where the subscribe box sits. The admin panel filters subscribers by these.
 const SOURCES = ["footer", "homepage"] as const;
@@ -66,6 +67,15 @@ export async function POST(req: Request) {
     } else {
       await db.subscriber.create({ data: { email, name, source, pagePath } });
     }
+
+    // Copy the (re)subscription to GoHighLevel after replying; the database stays the record.
+    queueLeadToCrm({
+      source,
+      sourceLabel: source === "footer" ? "Footer newsletter" : "Homepage newsletter",
+      name,
+      email,
+      tags: ["cityauction", "cityauction-newsletter", `cityauction-subscribe-${source}`],
+    });
 
     return NextResponse.json({
       success: true,
