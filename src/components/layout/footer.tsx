@@ -69,6 +69,8 @@ export function Footer() {
             <h4>Institutional</h4>
             <Link href="/liquidate-an-asset">Liquidate an Asset</Link>
             <Link href="/institutional-services">Institutional Services</Link>
+            <Link href="/institution/login">Bank &amp; institution login</Link>
+            <Link href="/institution/register">Register your institution</Link>
             <FooterAccountLink institutional />
             <Link href="/liquidate-an-asset#dataroom">Buyer Data Room</Link>
           </div>

@@ -214,6 +214,7 @@ model User {
   blogs                 Blog[]
   consentEvents         ConsentEvent[]
   requirements          BuyerRequirement[]
+  institutionMember     InstitutionMember?
 
   @@map("users")
 }
@@ -352,6 +353,7 @@ model Organization {
 
   properties Property[]
   auctions   Auction[]
+  members    InstitutionMember[]
 
   @@map("organizations")
 }
@@ -896,4 +898,39 @@ model EmailOtpChallenge {
   @@index([email, createdAt])
   @@index([ipAddress, createdAt])
   @@map("email_otp_challenges")
+}
+
+enum InstitutionMemberStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+// A bank / NBFC / ARC / HFC officer who signed up through /institution/register.
+// The organization stays inactive and the user cannot sign in until a
+// CityAuction admin approves the application.
+model InstitutionMember {
+  id                 String                  @id @default(cuid())
+  userId             String                  @unique
+  organizationId     String
+  status             InstitutionMemberStatus @default(PENDING)
+  designation        String
+  branchName         String?
+  branchIfsc         String?
+  registrationNumber String?
+  city               String
+  state              String
+  reviewNote         String?                 @db.Text
+  reviewedById       String?
+  reviewedAt         DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("institution_members")
 }

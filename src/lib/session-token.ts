@@ -20,6 +20,20 @@ export function isAdmin(session: { roles?: string[] } | null | undefined): boole
   return !!session?.roles?.some((role) => ADMIN_ROLES.includes(role));
 }
 
+// Bank / NBFC / ARC / HFC officers approved through /institution/register.
+export const INSTITUTION_ROLE = "INSTITUTION";
+
+export function isInstitution(session: { roles?: string[] } | null | undefined): boolean {
+  return !!session?.roles?.includes(INSTITUTION_ROLE);
+}
+
+// Where a signed-in account belongs when no safe ?next= path is given.
+export function homePathFor(session: { roles?: string[] } | null | undefined): string {
+  if (isAdmin(session)) return "/admin/dashboard";
+  if (isInstitution(session)) return "/institution/dashboard";
+  return "/dashboard";
+}
+
 export const COOKIE_NAME = "cityauction_auth_token";
 
 export interface UserSessionPayload {

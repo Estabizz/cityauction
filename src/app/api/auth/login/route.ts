@@ -25,6 +25,13 @@ const loginSchema = z.object({
 
 const INVALID = "Incorrect email or password.";
 
+// Institution accounts sign in only after a CityAuction admin approves them.
+const INSTITUTION_STATUS_MESSAGES: Record<string, string | undefined> = {
+  PENDING: "Your institution account is still being verified by our team. We will contact you once it is approved.",
+  REJECTED: "Your institution application was not approved. Please contact info@estabizz.com for details.",
+  SUSPENDED: "This institution account is suspended. Please contact info@estabizz.com.",
+};
+
 // Compared against when the email is unknown, so both cases take about as long
 // and response timing doesn't reveal which emails have accounts.
 const DUMMY_HASH = "$2b$10$bCF0Ec2jVGTaHVyXhpnUx.aOcIMFwBqUj4Rxv4ifzFP2oY6EW061y";
@@ -46,7 +53,7 @@ export async function POST(req: Request) {
 
   let user;
   try {
-    user = await db.user.findUnique({ where: { email: input.email }, include: userWithRoles });
+    user = await db.user.findUnique({ where: { email: input.email }, include: { ...userWithRoles, institutionMember: { select: { status: true } } } });
   } catch (error) {
     console.error("[auth/login]", error);
     return jsonError(DB_UNAVAILABLE, 503);
@@ -57,6 +64,8 @@ export async function POST(req: Request) {
   if (!user.isActive || user.deletedAt) {
     return jsonError("This account has been disabled. Please contact info@estabizz.com.", 403);
   }
+  const institutionBlock = user.institutionMember ? INSTITUTION_STATUS_MESSAGES[user.institutionMember.status] : undefined;
+  if (institutionBlock) return jsonError(institutionBlock, 403);
   if (!user.isEmailVerified) return jsonError("This account needs email verification. Please contact support to recover access.", 403);
 
   try {

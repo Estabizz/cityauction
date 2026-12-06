@@ -13,7 +13,9 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  backHref = "/login",
 }: {
+  backHref?: string;
   title: string;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
@@ -28,7 +30,7 @@ export function AuthShell({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/cityauction-logo.png" alt="CityAuction" width={900} height={213} className="h-7 w-auto sm:h-8" />
           </Link>
-          <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-medium text-[#687480] hover:text-[#182129]">Back to sign in</Link>
+          <Link href={backHref} className="inline-flex min-h-11 items-center text-sm font-medium text-[#687480] hover:text-[#182129]">Back to sign in</Link>
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:py-12">

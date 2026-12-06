@@ -6,7 +6,10 @@ import { db } from "./db";
 export {
   ADMIN_ROLES,
   COOKIE_NAME,
+  homePathFor,
+  INSTITUTION_ROLE,
   isAdmin,
+  isInstitution,
   signToken,
   verifyToken,
   type UserSessionPayload,

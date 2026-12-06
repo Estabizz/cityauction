@@ -9,6 +9,7 @@ import {
   Gavel,
   Globe2,
   Inbox,
+  Landmark,
   LayoutDashboard,
   Mail,
   Menu,
@@ -45,6 +46,7 @@ const SECTIONS: { heading: string; links: { href: string; label: string; icon: t
   {
     heading: "Marketplace records",
     links: [
+      { href: "/admin/institutions", label: "Institutions", icon: Landmark },
       { href: "/admin/auctions", label: "Auctions", icon: Gavel },
       { href: "/admin/properties", label: "Properties", icon: Building },
       { href: "/admin/kyc", label: "Bidder KYC", icon: UserCheck },

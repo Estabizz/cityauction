@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { COOKIE_NAME, isAdmin, signToken, type UserSessionPayload } from "@/lib/auth";
+import { COOKIE_NAME, signToken, type UserSessionPayload } from "@/lib/auth";
+import { homePathFor } from "@/lib/session-token";
 
 // Shared by the auth and account API routes (a non-route file, so not served).
 
@@ -71,7 +72,7 @@ export function clearSessionCookie(response: NextResponse) {
 
 // Where to land after signing in: a safe ?next= path, else the right home.
 export function homeFor(payload: UserSessionPayload) {
-  return isAdmin(payload) ? "/admin/dashboard" : "/dashboard";
+  return homePathFor(payload);
 }
 
 export function clientIp(req: Request) {

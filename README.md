@@ -197,3 +197,20 @@ An uploaded file is accessible only to a freshly authenticated admin or through 
 The change-password form and API share validation, require confirmation, keep confirmation masked without an eye button, protect against repeated submissions and concurrent resets, consume outstanding email challenges, and revoke other device sessions. The current device receives a replacement session only on success. Failed saves keep form contents. When another account action changes the profile version, the user can explicitly reload saved details rather than silently losing edits.
 
 Institution access uses the same authentication system: `/financial-institution-login` already redirects to the common sign-in page. A company profile is not an institution membership and grants no roles or access to lender records. A future institution portal needs independently approved, institution-scoped memberships and invitations before exposing any bank's records; the CityAuction admin area remains restricted to platform admins. No institution portal or automatic bank access is enabled by profile editing.
+
+### Institution portal (banks, NBFCs, ARCs, HFCs)
+
+Institutions register at `/institution/register` with their main details (type, name,
+optional registration number/website/branch/IFSC, city, state, officer, official email,
+phone, password). This creates an inactive organization, an unverified user with the
+`INSTITUTION` role and a `PENDING` row in `institution_members`; no session is issued.
+Admins review at `/admin/institutions` and approve, reject or suspend. Approval
+activates the organization and marks the officer's email verified; reject/suspend
+blocks sign-in and ends sessions. Every decision is audited.
+
+Approved users sign in at `/institution/login` and land on `/institution/dashboard`,
+where they see their details, send listing requests and see their institution's
+published auctions. Listing requests are stored as enquiries with source
+`institution-listing` (Leads) and are published by the team with the existing admin
+property/auction tools. Before deploying, run `scripts/sql/20261206-institution-portal.sql`
+on the database. Tests: `tests/institution-portal.test.mjs`.

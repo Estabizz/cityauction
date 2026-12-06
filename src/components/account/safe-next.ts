@@ -10,7 +10,7 @@ export function safeNextPath(next: unknown): string | null {
   try { pathname = decodeURIComponent(new URL(next, "https://cityauction.invalid").pathname); }
   catch { return null; }
   if (pathname.startsWith("//") || pathname.includes("\\") || /[\u0000-\u001f]/.test(pathname)) return null;
-  if (/^\/(login|register|set-password|forgot-password|investor-login|financial-institution-login)(\/|$)/i.test(pathname)) return null;
+  if (/^\/(login|register|set-password|forgot-password|investor-login|financial-institution-login|institution\/login|institution\/register)(\/|$)/i.test(pathname)) return null;
   if (/^\/buyer\/access(\/|$)/i.test(pathname)) return null;
   return next;
 }
