@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Honeypot, SubmitErrorNotice, submitEnquiry } from "./lead-submit";
+import { CALLBACK_TIMES, CONSENT_TEXT, MARKETING_TEXT } from "@/lib/enquiry-options";
 
 export function ContactForm({ listing, listingUnavailable = false, initialSubject = "" }: {
   listing?: { id: string; auctionNumber: string; title: string };
@@ -15,6 +16,10 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
   const [enquiry, setEnquiry] = useState(listing ? "Buying / Investing in Auction Asset" : "");
   const [subject, setSubject] = useState(listing ? `Enquiry: ${listing.auctionNumber}` : initialSubject);
   const [message, setMessage] = useState("");
+  const [callbackTime, setCallbackTime] = useState("");
+  const [assetReference, setAssetReference] = useState(listing ? listing.auctionNumber : "");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -22,6 +27,12 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
+    if (!acceptTerms) {
+      setError("Please tick the consent box so we can contact you about this enquiry.");
+      document.getElementById("contact-accept-terms")?.focus();
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -33,7 +44,14 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
       subject: subject || `${enquiry} - ${name}`,
       message,
       auctionId: listing?.id,
-      fields: { "Help with": enquiry },
+      marketingOptIn,
+      fields: {
+        "Help with": enquiry,
+        "Preferred callback time": callbackTime,
+        "Asset reference": assetReference.trim(),
+        "Contact consent": "Yes",
+        "Marketing updates": marketingOptIn ? "Yes" : "No",
+      },
     });
 
     setLoading(false);
@@ -60,6 +78,10 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
             setEnquiry(listing ? "Buying / Investing in Auction Asset" : "");
             setSubject(listing ? `Enquiry: ${listing.auctionNumber}` : initialSubject);
             setMessage("");
+            setCallbackTime("");
+            setAssetReference(listing ? listing.auctionNumber : "");
+            setAcceptTerms(false);
+            setMarketingOptIn(false);
           }}
           className="btn-pill btn-dark text-xs py-2 px-5 mt-2"
         >
@@ -145,6 +167,25 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
           </select>
         </div>
 
+        <div className="field-custom">
+          <label htmlFor="callback-time">Best Time to Call</label>
+          <select id="callback-time" value={callbackTime} onChange={(e) => setCallbackTime(e.target.value)}>
+            <option value="">Any time</option>
+            {CALLBACK_TIMES.filter((t) => t.value !== "Any time").map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </div>
+
+        <div className="field-custom">
+          <label htmlFor="asset-reference">Property / Auction Reference</label>
+          <input
+            id="asset-reference"
+            value={assetReference}
+            onChange={(e) => setAssetReference(e.target.value)}
+            maxLength={300}
+            placeholder="Auction no., link or address (optional)"
+          />
+        </div>
+
         <div className="field-custom col-span-1 sm:col-span-2">
           <label htmlFor="subject">Subject</label>
           <input
@@ -164,6 +205,17 @@ export function ContactForm({ listing, listingUnavailable = false, initialSubjec
             placeholder="Share the asset, opportunity, mandate or support issue in brief."
           />
         </div>
+      </div>
+
+      <div className="mt-4 grid gap-2.5 text-left text-[13px] leading-snug text-[#3b464e]">
+        <label htmlFor="contact-accept-terms" className="flex cursor-pointer items-start gap-2.5">
+          <input id="contact-accept-terms" type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-[#091118]" />
+          <span>{CONSENT_TEXT}</span>
+        </label>
+        <label htmlFor="contact-marketing" className="flex cursor-pointer items-start gap-2.5">
+          <input id="contact-marketing" type="checkbox" checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#091118]" />
+          <span>{MARKETING_TEXT}</span>
+        </label>
       </div>
 
       <Honeypot />

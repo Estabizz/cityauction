@@ -15,7 +15,8 @@ export type EnquirySource =
   | "investor-desk"
   | "liquidate-asset"
   | "institutional-mandate"
-  | "next-chapter";
+  | "next-chapter"
+  | "feedback";
 
 export type SubmitResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -28,6 +29,8 @@ type EnquiryPayload = {
   auctionId?: string;
   message?: string;
   fields?: Record<string, string>;
+  /** Also add this email to the newsletter subscribers. */
+  marketingOptIn?: boolean;
 };
 
 /** Reads the honeypot from the submitted form. Real visitors never see or fill it. */

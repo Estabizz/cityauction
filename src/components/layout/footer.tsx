@@ -92,6 +92,7 @@ export function Footer() {
             <Link href="/how-it-works">How CityAuction Works</Link>
             <Link href="/careers">Careers</Link>
             <Link href="/contact">Contact Us</Link>
+            <Link href="/feedback">Feedback</Link>
             <Link href="/resources/faqs">FAQs</Link>
             <Link href="/resources">Insights & Resources</Link>
           </div>

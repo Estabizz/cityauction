@@ -12,6 +12,7 @@ export const LEAD_SOURCES: { value: string; label: string }[] = [
   { value: "institution-listing", label: "Institution listing request" },
   { value: "next-chapter", label: "Next chapter" },
   { value: "homepage", label: "Homepage" },
+  { value: "feedback", label: "Website feedback" },
   { value: "password-reset", label: "Password reset" },
   { value: "callback-request", label: "Callback request" },
   { value: "inspection-request", label: "Inspection request" },

@@ -54,7 +54,7 @@ test("every homepage asset card uses a supported category rather than disguising
   assert.equal(new Set(HOME_ASSETS.map((item) => item.value)).size, HOME_ASSETS.length);
 });
 
-const valid = { name: "Buyer", phone: "+91 98765 43210", email: "", subject: HOME_ENQUIRY_TYPES[0].value, message: "" };
+const valid = { name: "Buyer", phone: "+91 98765 43210", email: "", subject: HOME_ENQUIRY_TYPES[0].value, message: "", callbackTime: "", assetReference: "", acceptTerms: true, marketingOptIn: false };
 test("homepage enquiry allows optional email and message while requiring a reachable mobile number", () => {
   assert.equal(Object.keys(homeEnquiryErrors(valid)).length, 0);
   assert.equal(Object.keys(homeEnquiryErrors({ ...valid, email: "buyer@example.test" })).length, 0);
@@ -64,6 +64,8 @@ test("homepage enquiry allows optional email and message while requiring a reach
   assert.ok(homeEnquiryErrors({ ...valid, name: " " }).name);
   assert.ok(homeEnquiryErrors({ ...valid, subject: "" }).subject);
   assert.ok(homeEnquiryErrors({ ...valid, message: "x".repeat(5001) }).message);
+  assert.ok(homeEnquiryErrors({ ...valid, acceptTerms: false }).acceptTerms, "contact consent is required");
+  assert.ok(homeEnquiryErrors({ ...valid, callbackTime: "Midnight" }).callbackTime);
 });
 
 const Link = ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children);
@@ -111,7 +113,7 @@ function enquiryHarness(resultPromise) {
   };
   const { HomeEnquiryForm } = loadSource("src/components/home/home-enquiry.tsx", {
     react: fakeReact,
-    "@/components/account/auth-ui": { Field: "input", SelectField: "select", FormAlert: "div", SubmitButton: "button" },
+    "@/components/account/auth-ui": { Field: "input", SelectField: "select", CheckboxField: "input", FormAlert: "div", SubmitButton: "button" },
     "@/components/forms/lead-submit": { Honeypot: () => null, SubmitErrorNotice: "error-notice", submitEnquiry: async (form, body) => { calls.push(body); return resultPromise; } },
   }, { document: { getElementById: (id) => ({ focus: () => focus.push(id) }) } });
   function render() { cursor = 0; return HomeEnquiryForm(); }

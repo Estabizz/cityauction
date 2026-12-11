@@ -16,6 +16,7 @@ const SOURCES = {
   "liquidate-asset": { label: "Liquidate an asset", phone: false, email: true },
   "institutional-mandate": { label: "Institutional mandate", phone: false, email: true },
   "next-chapter": { label: "Next Chapter private discussion", phone: false, email: true },
+  feedback: { label: "Website feedback", phone: false, email: false },
 } as const;
 
 type Source = keyof typeof SOURCES;
@@ -56,6 +57,8 @@ const enquirySchema = z
       .record(z.string().max(80), z.string().max(2000))
       .optional()
       .refine((f) => !f || Object.keys(f).length <= 30, "Too many fields"),
+    // Ticked "send me auction alerts": also add the email to the newsletter.
+    marketingOptIn: z.boolean().optional(),
     // Honeypot: hidden from people, bots tend to fill it in.
     hp: z.string().optional(),
   })
@@ -67,7 +70,12 @@ const enquirySchema = z
     if (rules.email && !data.email) {
       ctx.addIssue({ code: "custom", path: ["email"], message: "Please enter your email address" });
     }
-    if (!data.phone && !data.email) {
+    if (data.source === "feedback") {
+      // Feedback may be anonymous, but must say something.
+      if (!data.message || data.message.length < 5) {
+        ctx.addIssue({ code: "custom", path: ["message"], message: "Please write your feedback" });
+      }
+    } else if (!data.phone && !data.email) {
       ctx.addIssue({ code: "custom", path: ["email"], message: "Please give us an email or mobile number" });
     }
   });
@@ -130,6 +138,7 @@ export async function POST(req: Request) {
       record.metadata = { ...fields, "Auction number": auction.auctionNumber, Property: auction.property.title };
     }
     const enquiry = await db.enquiry.create({ data: record, select: { id: true } });
+    if (data.marketingOptIn && data.email) await addNewsletterOptIn(data.email, data.name, data.pagePath);
     // Copy to GoHighLevel after the visitor gets their reply; the saved enquiry stays the record.
     const sourceLabel = SOURCES[data.source].label;
     const metadata = record.metadata && typeof record.metadata === "object" ? (record.metadata as Record<string, unknown>) : null;
@@ -150,5 +159,21 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("[enquiries] could not save enquiry", { source: data.source, error });
     return NextResponse.json({ success: false, error: SAVE_FAILED_MESSAGE }, { status: 503 });
+  }
+}
+
+// Best effort: the enquiry is already saved, so a failure here is only logged.
+async function addNewsletterOptIn(email: string, name: string, pagePath?: string) {
+  try {
+    const existing = await db.subscriber.findUnique({ where: { email }, select: { status: true } });
+    if (!existing) {
+      await db.subscriber.create({ data: { email, name, source: "enquiry", pagePath: pagePath ?? null } });
+    } else if (existing.status !== "ACTIVE") {
+      await db.subscriber.update({ where: { email }, data: { status: "ACTIVE", source: "enquiry" } });
+    }
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
+      console.error("[enquiries] newsletter opt-in not saved", error);
+    }
   }
 }
